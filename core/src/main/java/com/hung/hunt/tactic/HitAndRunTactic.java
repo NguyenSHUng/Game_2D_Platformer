@@ -1,4 +1,4 @@
-package com.hung.ai.tactic;
+package com.hung.hunt.tactic;
 
 /**
  * Strikes, backs off while its attack recovers, then comes again:

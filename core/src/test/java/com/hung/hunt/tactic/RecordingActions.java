@@ -1,4 +1,4 @@
-package com.hung.ai.tactic;
+package com.hung.hunt.tactic;
 
 import java.util.ArrayList;
 import java.util.List;

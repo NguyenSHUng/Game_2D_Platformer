@@ -1,4 +1,4 @@
-package com.hung.ai.tactic;
+package com.hung.hunt.tactic;
 
 /**
  * How a hunting enemy fights: what it does on a frame where it is engaged and not mid-swing.

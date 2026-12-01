@@ -7,8 +7,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.hung.ai.EnemyBrainSystem;
-import com.hung.ai.PatrolSystem;
+import com.hung.hunt.EnemyHuntSystem;
+import com.hung.hunt.PatrolSystem;
 import com.hung.animation.system.AnimationSystem;
 import com.hung.animation.system.EffectSystem;
 import com.hung.combat.ItemArt;
@@ -63,7 +63,7 @@ import com.hung.world.system.DoorSystem;
 
 /**
  * Gameplay screen. Runs the systems in the fixed game loop order:
- * input, weapon switch, AI (patrol, then enemy brains), physics (with tile collision), hazards, contact damage, melee attacks,
+ * input, weapon switch, enemy behaviour (patrol, then hunting), physics (with tile collision), hazards, contact damage, melee attacks,
  * shooting, projectiles, health, animation, effects, then doors (room transitions), then rendering
  * (world, lights, debug overlay, door fade, HUD, minimap).
  *
@@ -97,7 +97,7 @@ public class GameScreen extends ScreenAdapter {
 
     private final InputSystem inputSystem;
     private final PatrolSystem patrolSystem;
-    private final EnemyBrainSystem enemyBrainSystem;
+    private final EnemyHuntSystem enemyHuntSystem;
     private final PhysicsSystem physicsSystem;
     private final HazardSystem hazardSystem;
     private final ChestSystem chestSystem;
@@ -152,7 +152,7 @@ public class GameScreen extends ScreenAdapter {
         this.navigator = navigator;
         this.inputSystem = new InputSystem(world);
         this.patrolSystem = new PatrolSystem(world);
-        this.enemyBrainSystem = new EnemyBrainSystem(world);
+        this.enemyHuntSystem = new EnemyHuntSystem(world);
         this.physicsSystem = new PhysicsSystem(world, new CollisionSystem(world));
         this.hazardSystem = new HazardSystem(world, events);
         this.chestSystem = new ChestSystem(world, LootTable.DEFAULT, events);
@@ -383,7 +383,7 @@ public class GameScreen extends ScreenAdapter {
         inputSystem.update(delta);
         weaponSwitchSystem.update();
         patrolSystem.update();
-        enemyBrainSystem.update(delta);
+        enemyHuntSystem.update(delta);
         physicsSystem.update(delta);
         hazardSystem.update();
         chestSystem.update(delta);

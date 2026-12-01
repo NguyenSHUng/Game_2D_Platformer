@@ -76,7 +76,7 @@ Mọi lần chuyển màn hình đều đi qua `Gdx.app.postRunnable`, nên màn
 | 1 | `InputSystem` | Ý định từ bàn phím → vận tốc, nhảy, ngồi, thang, yêu cầu tấn công / tương tác |
 | 2 | `WeaponSwitchSystem` | Đổi vũ khí đang cầm (và bộ animation theo tư thế) |
 | 3 | `PatrolSystem` | Enemy đi tuần |
-| 4 | `EnemyBrainSystem` | Enemy có "não" phát hiện, đuổi, tấn công (ghi đè tuần tra) |
+| 4 | `EnemyHuntSystem` | Enemy phát hiện, đuổi, tấn công (ghi đè tuần tra) |
 | 5 | `PhysicsSystem` (+ `CollisionSystem`) | Trọng lực, di chuyển, va chạm tile |
 | 6 | `HazardSystem` | Checkpoint (→ `CheckpointEvent`), bẫy, rơi khỏi map, lối ra (→ `ExitReachedEvent`) |
 | 7 | `ChestSystem` | Mở rương bằng `E`, ném vật phẩm (→ `ChestOpenedEvent`) |
@@ -130,7 +130,7 @@ Tên file trong cột File tính từ package của mục; `event/`, `system/`�
 | `event/ChestOpenedEvent.java` | 20 | Một rương vừa mở xong (id, tier) → điểm |
 | `event/RoomClearedEvent.java` | 20 | Phòng vừa hết quái lần đầu (`ScoreKeeper`) → toast |
 | `event/PickupCollectedEvent.java` | 20 | Vừa nhặt một vật phẩm (loại, lượng thật nhận) → toast |
-| `TileGrid.java` | 65 | Lưới tile va chạm (hàng 0 ở đáy). Ngoài map: hai bên là tường, trên dưới là khoảng trống. `hasFloorAhead` là phép dò mép vực dùng chung cho PatrolSystem và EnemyBrainSystem |
+| `TileGrid.java` | 65 | Lưới tile va chạm (hàng 0 ở đáy). Ngoài map: hai bên là tường, trên dưới là khoảng trống. `hasFloorAhead` là phép dò mép vực dùng chung cho PatrolSystem và EnemyHuntSystem |
 | `TileType.java` | 33 | Loại tile: SOLID, PLATFORM, LADDER, SPIKE, TOXIC, BREAKABLE… |
 | `PhysicsSettings.java` | 44 | Thông số di chuyển dùng chung với tool tạo map (tốc độ, độ cao và khoảng cách nhảy), đổi từ tile sang đơn vị thế giới |
 | `EnemySpawn.java` | 20 | Một vị trí đặt enemy (toạ độ, hướng, đoạn tuần tra, file định nghĩa, phòng) |
@@ -187,14 +187,14 @@ Tên file trong cột File tính từ package của mục; `event/`, `system/`�
 | `InputSystem.java` | 274 | Ý định → di chuyển: đi, nhảy (coyote time, jump buffer), ngồi, xuống platform một chiều, leo thang, yêu cầu tấn công / bắn / nạp | Đọc Controller, Movement · Ghi Transform, Attack, Weapon |
 | `CameraInput.java` | 108 | Camera tự do (F2 hoặc không có player) và zoom khi đi theo player | Ghi CameraController |
 
-### 3.6 `ai/` — trí tuệ enemy
+### 3.6 `hunt/` — hành vi săn của quái
 
 | File | Dòng | Vai trò | Đọc / Ghi |
 |------|-----:|---------|-----------|
 | `PatrolSystem.java` | 84 | Đi qua lại trong đoạn tuần tra, quay đầu ở mép, tường, vực | Đọc Patrol, Movement, Collider · Ghi Transform |
-| `EnemyBrainSystem.java` | 51 | Gọi `Enemy.updateBehaviour` của từng quái (đa hình): mỗi lớp quái tự săn, đánh, bay | Đọc Health của player · mỗi Enemy ghi Transform, Attack |
+| `EnemyHuntSystem.java` | 51 | Gọi `Enemy.updateBehaviour` của từng quái (đa hình): mỗi lớp quái tự săn, đánh, bay | Đọc Health của player · mỗi Enemy ghi Transform, Attack |
 
-`ai/tactic/` — cách đánh của quái (Strategy), Java thuần, không phụ thuộc package khác của game:
+`hunt/tactic/` — cách đánh của quái (Strategy), Java thuần, không phụ thuộc package khác của game:
 
 | File | Dòng | Vai trò |
 |------|-----:|---------|
@@ -338,7 +338,7 @@ Tên file trong cột File tính từ package của mục; `event/`, `system/`�
 
 **Tạo player:** `WorldLoader` → `PlayerFactory.createPlayer` (JSON player, animation nhiều tư thế, bàn tay) → `WeaponFactory` (kho 3 vũ khí, profile attachment) → `World.setPlayer`.
 
-**Đòn đánh của enemy:** `EnemyBrainSystem` gọi `updateBehaviour`, `HunterEnemy.think` hỏi `HuntTactic`, tactic gọi `strike()` → `AnimationSystem` chạy → `AttackSystem` lấy attack box của khung hiện tại (qua `Hitboxes.fromSprite`) → `Damage.apply` lên player → `HealthSystem`.
+**Đòn đánh của enemy:** `EnemyHuntSystem` gọi `updateBehaviour`, `HunterEnemy.think` hỏi `HuntTactic`, tactic gọi `strike()` → `AnimationSystem` chạy → `AttackSystem` lấy attack box của khung hiện tại (qua `Hitboxes.fromSprite`) → `Damage.apply` lên player → `HealthSystem`.
 
 **Qua cửa:** `DoorSystem` thấy player chạm cửa → tối dần (thế giới dừng) → dời player → phát `RoomTransitionEvent` → `CameraController` giới hạn theo phòng mới, `MinimapState` đánh dấu phòng → sáng lại.
 
@@ -349,7 +349,7 @@ Tên file trong cột File tính từ package của mục; `event/`, `system/`�
 ## 6. Điểm cần lưu ý khi đánh giá
 
 **Điểm mạnh**
-- Cây kế thừa cho nhân vật: `GameCharacter` → `Player` / `Enemy` → `HunterEnemy` → `MeleeEnemy`, `CrawlerEnemy`, `FlyingEnemy`. Mỗi loại quái tự giữ con số và phần hành vi khác biệt (override), `EnemyBrainSystem` gọi đa hình, không còn chuỗi if/else theo loại ([02 → mục 12](02-ARCHITECTURE.md#12-bốn-tính-chất-oop)).
+- Cây kế thừa cho nhân vật: `GameCharacter` → `Player` / `Enemy` → `HunterEnemy` → `MeleeEnemy`, `CrawlerEnemy`, `FlyingEnemy`. Mỗi loại quái tự giữ con số và phần hành vi khác biệt (override), `EnemyHuntSystem` gọi đa hình, không còn chuỗi if/else theo loại ([02 → mục 12](02-ARCHITECTURE.md#12-bốn-tính-chất-oop)).
 - Lưu / khôi phục tách khỏi `GameScreen` (`save/SaveSnapshot`), test được không cần LibGDX.
 - Component có bất biến được đóng gói: máu và trạng thái chết (`HealthComponent`), tư thế animation (`AnimationComponent.useStance`).
 - Logic dùng chung gom một chỗ: sát thương (`Damage.apply`), dò mép vực (`TileGrid.hasFloorAhead`), toạ độ hitbox / vũ khí (`Hitboxes`).
@@ -361,7 +361,7 @@ Tên file trong cột File tính từ package của mục; `event/`, `system/`�
 - Hiệu ứng nằm ở 2 package (`animation`, `combat`).
 - `Entity` không có id; mỗi loại component là một field cố định (chủ ý, đơn giản và nhanh).
 - `AttackSystem` phá tường bằng cách sửa TiledMap đang cache, được bù bằng `ResourceLoader.unloadMap` khi kết thúc ván. Tường đã phá và quái đã giết chưa được lưu.
-- Enemy không có `Controller`; AI ghi thẳng vào component. Chuyển sang AI controller sẽ đổi thứ tự update nên chưa làm.
+- Enemy không có `Controller`; hành vi quái ghi thẳng vào component. Chuyển sang controller cho quái sẽ đổi thứ tự update nên chưa làm.
 - Số liệu gameplay của enemy (máu, sát thương, tầm phát hiện, hồi chiêu) vẫn là hằng số trong `EnemyFactory` và class quái; mức theo chế độ ở `EnemySkill`; cách đánh theo vùng ở `GameMode.tacticPolicy`.
 - Bảng màu UI có 2 bản (file HTML thiết kế và `UiTheme.java`), đổi phải chép tay.
 

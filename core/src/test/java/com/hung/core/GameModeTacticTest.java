@@ -1,7 +1,7 @@
 package com.hung.core;
 
-import com.hung.ai.tactic.HitAndRunTactic;
-import com.hung.ai.tactic.TacticPolicy;
+import com.hung.hunt.tactic.HitAndRunTactic;
+import com.hung.hunt.tactic.TacticPolicy;
 import com.hung.entity.enemy.EnemySkill;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;

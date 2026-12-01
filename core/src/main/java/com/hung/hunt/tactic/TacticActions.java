@@ -1,4 +1,4 @@
-package com.hung.ai.tactic;
+package com.hung.hunt.tactic;
 
 /**
  * What a tactic can make a hunting enemy do. The enemy carries each action out its own way

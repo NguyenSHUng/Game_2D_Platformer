@@ -1,4 +1,4 @@
-package com.hung.ai.tactic;
+package com.hung.hunt.tactic;
 
 import org.junit.jupiter.api.Test;
 

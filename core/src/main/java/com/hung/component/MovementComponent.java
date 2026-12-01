@@ -23,7 +23,7 @@ public class MovementComponent {
     /** Holding on to a ladder: no gravity, one-way tiles don't stop it. */
     public boolean isClimbing;
 
-    /** Flying (FLYING enemies): no gravity; altitude is steered by EnemyBrainSystem. */
+    /** Flying (FLYING enemies): no gravity; altitude is steered by EnemyHuntSystem. */
     public boolean isFlying;
     /** Crouching: doesn't walk, uses the collider's crouch height. */
     public boolean isCrouching;

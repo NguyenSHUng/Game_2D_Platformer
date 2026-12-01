@@ -1,4 +1,4 @@
-package com.hung.ai.tactic;
+package com.hung.hunt.tactic;
 
 /** Faces the target, strikes when it can, else runs at it until the hold distance, else waits. */
 public class DirectChaseTactic implements HuntTactic {

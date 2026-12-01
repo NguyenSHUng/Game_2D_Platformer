@@ -47,7 +47,7 @@ public class TileGrid {
 
     /**
      * Whether a walker with its feet at (x, y) still has ground one step ahead: probed just past its
-     * edge (halfWidth + LEDGE_PROBE) in `direction`, just below its feet. Patrol and chase AI turn or stop on false.
+     * edge (halfWidth + LEDGE_PROBE) in `direction`, just below its feet. Patrolling and chasing enemies turn or stop on false.
      */
     public boolean hasFloorAhead(float x, float y, float halfWidth, float direction) {
         float probeX = x + direction * (halfWidth + LEDGE_PROBE);

@@ -3,7 +3,7 @@ package com.hung.entity.enemy;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-import com.hung.ai.PatrolSystem;
+import com.hung.hunt.PatrolSystem;
 import com.hung.component.AttackComponent;
 import com.hung.component.ColliderComponent;
 import com.hung.component.HealthComponent;
@@ -123,9 +123,9 @@ class DirectChaseParityTest {
     void everyHunterHasItsOwnDirectChaseTactic() {
         HunterEnemy first = new MeleeEnemy(20f);
         HunterEnemy second = new MeleeEnemy(20f);
-        assertTrue(first.tactic() instanceof com.hung.ai.tactic.DirectChaseTactic);
-        assertTrue(new FlyingEnemy(12f, 72f).tactic() instanceof com.hung.ai.tactic.DirectChaseTactic);
-        assertTrue(new CrawlerEnemy(22f).tactic() instanceof com.hung.ai.tactic.DirectChaseTactic);
+        assertTrue(first.tactic() instanceof com.hung.hunt.tactic.DirectChaseTactic);
+        assertTrue(new FlyingEnemy(12f, 72f).tactic() instanceof com.hung.hunt.tactic.DirectChaseTactic);
+        assertTrue(new CrawlerEnemy(22f).tactic() instanceof com.hung.hunt.tactic.DirectChaseTactic);
         assertNotSame(first.tactic(), second.tactic());
     }
 

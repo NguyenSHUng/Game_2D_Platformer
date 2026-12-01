@@ -1,4 +1,4 @@
-package com.hung.ai;
+package com.hung.hunt;
 
 import com.badlogic.gdx.utils.Array;
 import com.hung.component.ColliderComponent;
@@ -11,9 +11,9 @@ import com.hung.world.TileGrid;
 import com.hung.world.World;
 
 /**
- * Simple enemy AI: walk back and forth inside the patrol range, turning at its ends,
+ * Simple enemy patrol: walk back and forth inside the patrol range, turning at its ends,
  * at walls and before stepping off a ledge (flyers: at the ends and walls only). Hurt or dead
- * enemies are left to HealthSystem; EnemyBrainSystem overrides this while an enemy hunts.
+ * enemies are left to HealthSystem; EnemyHuntSystem overrides this while an enemy hunts.
  * Reads: PatrolComponent, MovementComponent, ColliderComponent. Writes: TransformComponent, PatrolComponent.
  */
 public class PatrolSystem {

@@ -1,4 +1,4 @@
-package com.hung.ai;
+package com.hung.hunt;
 
 import com.badlogic.gdx.utils.Array;
 import com.hung.component.HealthComponent;
@@ -11,11 +11,11 @@ import com.hung.world.World;
  * decides for itself how to hunt, strike, fly or fall. Runs after PatrolSystem, so a hunting
  * enemy overrides its patrol.
  */
-public class EnemyBrainSystem {
+public class EnemyHuntSystem {
 
     private final World world;
 
-    public EnemyBrainSystem(World world) {
+    public EnemyHuntSystem(World world) {
         this.world = world;
     }
 

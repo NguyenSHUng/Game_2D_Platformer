@@ -2,10 +2,10 @@ package com.hung.entity.enemy;
 
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-import com.hung.ai.tactic.DirectChaseTactic;
-import com.hung.ai.tactic.HuntContext;
-import com.hung.ai.tactic.HuntTactic;
-import com.hung.ai.tactic.TacticActions;
+import com.hung.hunt.tactic.DirectChaseTactic;
+import com.hung.hunt.tactic.HuntContext;
+import com.hung.hunt.tactic.HuntTactic;
+import com.hung.hunt.tactic.TacticActions;
 import com.hung.component.AttackComponent;
 import com.hung.component.ColliderComponent;
 import com.hung.component.MovementComponent;

@@ -1,4 +1,4 @@
-package com.hung.ai.tactic;
+package com.hung.hunt.tactic;
 
 /**
  * Which tactic a mode's hunters use in each region of the map (region_1 … region_4, the map tool's

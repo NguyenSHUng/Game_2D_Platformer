@@ -5,7 +5,7 @@ import com.badlogic.gdx.math.Vector2;
 /**
  * Source of the player's intent (KeyboardController). Controllers only report what is wanted;
  * InputSystem decides what actually happens. Enemies have no controller: PatrolSystem and
- * EnemyBrainSystem drive them through their components.
+ * EnemyHuntSystem drive them through their components.
  */
 public interface Controller {
 

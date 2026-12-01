@@ -1,4 +1,4 @@
-package com.hung.ai.tactic;
+package com.hung.hunt.tactic;
 
 /**
  * What a tactic may know about one frame of the hunt, measured by the enemy.

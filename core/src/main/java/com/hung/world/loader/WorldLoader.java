@@ -12,7 +12,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ObjectMap;
-import com.hung.ai.tactic.TacticPolicy;
+import com.hung.hunt.tactic.TacticPolicy;
 import com.hung.combat.ChestTier;
 import com.hung.combat.ItemArt;
 import com.hung.combat.Weapon;

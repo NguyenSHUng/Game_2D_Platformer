@@ -28,7 +28,7 @@ com.hung.world       World, Level, tile, phòng                      (+ world.ev
 com.hung.entity      Entity và các factory
 com.hung.component   Component dữ liệu
 com.hung.input       Controller, KeyboardController, InputSystem, CameraInput
-com.hung.ai          System AI của quái
+com.hung.hunt        Hành vi quái: tuần tra, săn, tactic
 com.hung.physics     Vật lý, va chạm tile, vùng nguy hiểm, hitbox
 com.hung.combat      Damage, Effects, Weapon, WeaponEffect          (+ combat.definition, combat.system)
 com.hung.animation   Kiểu animation dùng chung                      (+ animation.definition, animation.system)
@@ -60,10 +60,10 @@ Thứ tự thành viên: hằng số → field → constructor → method public
 đặt liền nhau.
 
 ```java
-package com.hung.ai;
+package com.hung.hunt;
 
 /**
- * Simple enemy AI: walk back and forth inside the patrol range, turning at its ends,
+ * Simple enemy patrol: walk back and forth inside the patrol range, turning at its ends,
  * at walls and before stepping off a ledge.
  * Reads: PatrolComponent, MovementComponent, ColliderComponent. Writes: TransformComponent, PatrolComponent.
  */
@@ -156,7 +156,7 @@ public interface Controller {
 - Chỉ thêm interface khi có hợp đồng thật: nhiều cài đặt, hoặc một ranh giới cần bảo vệ (`Navigator`,
   `PauseMenu.Actions`, `EventListener<T>`).
 - Code gọi làm việc qua interface (`InputSystem` chỉ biết `Controller`), không `instanceof` hay ép kiểu xuống class cụ thể.
-- Trạng thái (animation, AI, chuyển phòng) là dữ liệu trong component, system quyết định chuyển trạng thái. Không có
+- Trạng thái (animation, hành vi quái, chuyển phòng) là dữ liệu trong component, system quyết định chuyển trạng thái. Không có
   class state machine chung; chỉ thêm khi có hành vi thật sự cần.
 
 ## 9. Giao tiếp và sự kiện
@@ -212,7 +212,7 @@ thay vì viết comment giải thích một đoạn rối.
   tạm), `TileGrid`, `PatrolSystem`, `EventBus`, `MinimapState`. Dựng `World` / `Level` với map `null`.
 - Code gọi `Gdx.app` / `Gdx.files` trực tiếp không chạy được trong test; cho phép truyền phụ thuộc vào (như constructor
   thứ hai của `SaveManager`) khi cần test.
-- Phần vẽ, input thật và AI săn đuổi kiểm tra bằng cách chạy game.
+- Phần vẽ, input thật và hành vi săn đuổi của quái kiểm tra bằng cách chạy game.
 
 ## 13. Quy trình cho AI khi viết code
 

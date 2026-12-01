@@ -48,7 +48,7 @@ vật hoặc menu tạm dừng đang mở, hoặc khi màn hình đang tối d�
 | 1 | `InputSystem` | Ý định của player → vận tốc, nhảy, ngồi, thang; yêu cầu đánh / bắn / nạp / đổi vũ khí / tương tác |
 | 2 | `WeaponSwitchSystem` | Thực hiện yêu cầu đổi vũ khí, đổi bộ animation theo tư thế cầm |
 | 3 | `PatrolSystem` | Quái đi tuần |
-| 4 | `EnemyBrainSystem` | Gọi `Enemy.updateBehaviour` của từng quái: mỗi loại tự săn, đánh, bay (ghi đè vận tốc tuần tra) |
+| 4 | `EnemyHuntSystem` | Gọi `Enemy.updateBehaviour` của từng quái: mỗi loại tự săn, đánh, bay (ghi đè vận tốc tuần tra) |
 | 5 | `PhysicsSystem` | Trọng lực, di chuyển; entity có hộp va chạm đi qua `CollisionSystem` |
 | 6 | `HazardSystem` | Checkpoint, bẫy, rơi khỏi map, lối ra; phát `CheckpointEvent`, `ExitReachedEvent` |
 | 7 | `ChestSystem` | Mở rương theo yêu cầu tương tác, ném vật phẩm ra; phát `ChestOpenedEvent` |
@@ -65,7 +65,7 @@ vật hoặc menu tạm dừng đang mở, hoặc khi màn hình đang tối d�
 
 **Các ràng buộc thứ tự mà code dựa vào** (chỉ đổi khi có test chứng minh):
 - Yêu cầu đặt ở bước 1 và 4 được tiêu thụ ở bước 2, 7, 10, 11.
-- `EnemyBrainSystem` chạy sau `PatrolSystem` để ghi đè được vận tốc tuần tra.
+- `EnemyHuntSystem` chạy sau `PatrolSystem` để ghi đè được vận tốc tuần tra.
 - `ChestSystem` và `PickupSystem` chạy sau `PhysicsSystem`, nên dùng vị trí player của khung này; `ChestSystem` trước
   `PickupSystem` để vật phẩm vừa ném bắt đầu bay ngay khung đó.
 - `AnimationSystem` chạy sau `HealthSystem` và `AttackSystem` để HIT, DEATH, ATTACK được ưu tiên đúng.
@@ -77,7 +77,7 @@ vật hoặc menu tạm dừng đang mở, hoặc khi màn hình đang tối d�
 | InputSystem | input | Controller, Movement, Collider, Health, lưới tile | Transform, Movement, yêu cầu Attack / Weapon / Arsenal / Interact |
 | WeaponSwitchSystem | combat.system | Arsenal, Attack, Health | Weapon, Arsenal, tư thế animation |
 | PatrolSystem | ai | Patrol, Movement, Collider, Health, lưới tile | Transform, Patrol |
-| EnemyBrainSystem | ai | Health của player; mỗi `Enemy` tự đọc Movement, Collider, Attack, lưới tile | Transform, yêu cầu Attack (do từng `Enemy` ghi) |
+| EnemyHuntSystem | hunt | Health của player; mỗi `Enemy` tự đọc Movement, Collider, Attack, lưới tile | Transform, yêu cầu Attack (do từng `Enemy` ghi) |
 | PhysicsSystem | physics | Movement, thông số vật lý của level | Transform (qua CollisionSystem) |
 | CollisionSystem | physics | Collider, lưới tile | Transform, Movement (chạm đất, bị chặn) |
 | HazardSystem | physics | Collider, lưới tile, checkpoint, lối ra | Điểm hồi sinh, vị trí player; phát sự kiện |
@@ -152,7 +152,7 @@ entity/              Entity, GameCharacter, EntityFactory (cửa)
 component/           Transform, Movement, Collider, Animation, Health, Attack, Weapon, Arsenal, Patrol,
                      Sprite, Effect, Projectile, Door, Pickup, Interact, Chest
 input/               Controller, KeyboardController, InputSystem, CameraInput
-ai/                  PatrolSystem, EnemyBrainSystem
+hunt/                PatrolSystem, EnemyHuntSystem
   tactic/            HuntTactic, HuntContext, TacticActions, DirectChaseTactic, HitAndRunTactic, TacticPolicy
                      (lá: không phụ thuộc package nào khác của game)
 physics/             PhysicsSystem, CollisionSystem, HazardSystem, Hitboxes
@@ -212,20 +212,20 @@ mỗi package.
 | Tính chất | Áp dụng ở đâu |
 |-----------|---------------|
 | **Kế thừa** | Cây nhân vật ở [mục 4](#4-entity-component-và-cây-nhân-vật): `Player` và `Enemy` kế thừa `GameCharacter`; `MeleeEnemy`, `CrawlerEnemy`, `FlyingEnemy` kế thừa `HunterEnemy`, tức là dùng lại toàn bộ logic săn đuổi và chỉ đổi phần khác. Kế thừa từ LibGDX: `MyGame extends Game`, `GameScreen` / `MenuScreen extends ScreenAdapter`, `CameraInput extends InputAdapter` |
-| **Đa hình** | `EnemyBrainSystem` gọi `enemy.updateBehaviour(...)` mà không biết loại quái: crawler dừng ở mép vực, flyer bay qua. `HunterEnemy` gọi `tactic.decide(...)` mà không biết tactic nào (Strategy): cùng một con melee, map Medium vùng 3–4 đánh rồi lùi, chỗ khác đuổi thẳng; `approach()` / `retreat()` lại đa hình theo lớp quái (`chase()`, `canBackOff()`). `AttackSystem` / `ProjectileSystem` hỏi `GameCharacter.areHostile(a, b)` (dựa trên `getFaction()` override) và `canBreakWalls()`. `ContactDamageSystem` hỏi `getContactDamage()`, `EnemyFactory` hỏi `getKnockbackResistance()`. Qua interface: `Controller`, `EventListener<T>`, `Navigator`, `PauseMenu.Actions`, `Disposable` |
+| **Đa hình** | `EnemyHuntSystem` gọi `enemy.updateBehaviour(...)` mà không biết loại quái: crawler dừng ở mép vực, flyer bay qua. `HunterEnemy` gọi `tactic.decide(...)` mà không biết tactic nào (Strategy): cùng một con melee, map Medium vùng 3–4 đánh rồi lùi, chỗ khác đuổi thẳng; `approach()` / `retreat()` lại đa hình theo lớp quái (`chase()`, `canBackOff()`). `AttackSystem` / `ProjectileSystem` hỏi `GameCharacter.areHostile(a, b)` (dựa trên `getFaction()` override) và `canBreakWalls()`. `ContactDamageSystem` hỏi `getContactDamage()`, `EnemyFactory` hỏi `getKnockbackResistance()`. Qua interface: `Controller`, `EventListener<T>`, `Navigator`, `PauseMenu.Actions`, `Disposable` |
 | **Trừu tượng** | Lớp trừu tượng `GameCharacter` (`getFaction()`), `Enemy` (`think()`), `HunterEnemy` (`aggroRange()`, `attackCooldown()`, `chaseSpeedScale()`). Interface `HuntTactic` / `TacticActions`: tactic chỉ thấy `HuntContext` và 5 hành động, không thấy entity, component hay world. Template method `Enemy.updateBehaviour` cố định thứ tự các bước, lớp con chỉ điền bước. Ngoài ra: interface `Controller`, `Navigator`; `Damage.apply`, `Hitboxes`, `WorldLoader.load`, `SaveSnapshot` giấu chi tiết sau một lời gọi |
 | **Đóng gói** | Trạng thái săn đuổi trong `HunterEnemy` (`cooldown`, `memory`, `isEngaged`, `isJumping`), `HitAndRunTactic` (`state`, `retreatTime`) và `FlyingEnemy` (`homeFloorY`, `hasCrashed`) là private; con số của từng loại là hằng số private trong chính class đó. `HealthComponent`, `AnimationComponent.useStance`, `World`, `Level`, `TileGrid`, `Weapon` (chỉ getter), `SaveManager` |
 
 Test của cây nhân vật: `core/src/test/java/com/hung/entity/enemy/EnemyHierarchyTest.java` (phe, phá tường, flyer đánh trên không, săn rồi chờ hồi chiêu, melee đuổi, đánh, giữ khoảng cách và dừng ở mép vực, quái chết / bị thương không nghĩ) và `EnemySkillTest.java` (nhớ, bị bắn từ xa, gọi bầy, nhảy, đón đầu, không đánh với).
 
-Test của độ khó và AI quái (cùng package, trừ `ai/tactic`):
+Test của độ khó và hành vi quái (cùng package, trừ `hunt/tactic`):
 
 | Test | Bảo vệ |
 |------|--------|
 | `EnemyStatScalingTest`, `HunterScalingTest` | Bảng golden của chỉ số: `EnemySkill` từng chế độ, máu / sát thương theo mức, chạm, kháng đẩy lùi, tốc độ đi / đuổi, trần 84, hồi chiêu, tầm phát hiện; cả 5 quái thật từ `character.json` |
 | `EnemyRoomTest` | Phòng nhà (thấy, gọi bầy, không bước ra, đi vào lại, tuần tra sau nhảy), khoảng dừng của crawler / ghoul / wasp, `Level.findRoom` |
 | `DirectChaseParityTest` | 45 kịch bản × mọi khung (vị trí, vận tốc, hướng, yêu cầu đòn, hồi chiêu, engaged) so với baseline ghi trước khi tách Strategy (`src/test/resources/parity/direct_chase_baseline.txt`; xoá file thì test ghi lại và cố ý fail một lần) |
-| `ai/tactic/DirectChaseTacticTest`, `HitAndRunTacticTest`, `TacticPolicyTest` | Tactic thuần Java (không quái, không LibGDX): thứ tự hành động, từng chuyển trạng thái, ma trận vùng, instance riêng |
+| `hunt/tactic/DirectChaseTacticTest`, `HitAndRunTacticTest`, `TacticPolicyTest` | Tactic thuần Java (không quái, không LibGDX): thứ tự hành động, từng chuyển trạng thái, ma trận vùng, instance riêng |
 | `HitAndRunEnemyTest` | HitAndRun trên quái thật: lùi dưới trần, không lùi xuống vực / gai / ra khỏi phòng (kể cả tactic "ẩu"), quái bay, bị đánh, cả trận |
 | `core/GameModeTacticTest` | Chế độ → policy; số quái HitAndRun trên map thật (Easy 0, Medium 30, Hard 0), mọi quái có vùng |
 | `MediumMapPlaytestTest` | Playtest kịch bản trên map Medium thật (địa hình, phòng, quái): không quái nào rời phòng, đứng trên hazard, rơi khỏi map; số liệu so với đuổi thẳng ghi ra `core/build/playtest/medium.txt` |

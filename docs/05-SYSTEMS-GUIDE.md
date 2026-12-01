@@ -13,7 +13,7 @@
 | [3](#3-va-chạm-và-vùng-nguy-hiểm) | Va chạm và vùng nguy hiểm |
 | [4](#4-chiến-đấu) | Chiến đấu |
 | [5](#5-máu-và-sát-thương) | Máu và sát thương |
-| [6](#6-ai-của-quái) | AI của quái |
+| [6](#6-hành-vi-của-quái) | Hành vi của quái |
 | [7](#7-animation-và-hiệu-ứng) | Animation và hiệu ứng |
 | [8](#8-vẽ) | Vẽ |
 | [9](#9-thế-giới-phòng-và-cửa) | Thế giới, phòng và cửa |
@@ -210,15 +210,15 @@ khỏi `sourceX` (90 đơn vị/s × (1 − kháng)); huỷ đòn đánh, leo th
 - Quái chết: phát `EnemyKilledEvent` đúng một lần ở khung chết đầu tiên, chạy DEATH, nằm lại 1,5 s, rồi `World.removeEntity`.
 - Player chết: chạy DEATH, chờ 1 s, hồi sinh ở điểm hồi sinh với đầy máu (`PlayerRespawn`, bất tử 1,5 s).
 
-## 6. AI của quái
+## 6. Hành vi của quái
 
-`com.hung.ai`
+`com.hung.hunt`
 
 **`PatrolSystem`:** mọi entity có `PatrolComponent` đi với `moveSpeed` giữa `minX` và `maxX`, quay đầu ở hai đầu đoạn, khi
 bị tường chặn, hoặc trước mép vực (`TileGrid.hasFloorAhead`). Quái bay không xét mép vực. Bỏ qua quái đang bị thương
 hoặc đã chết.
 
-**`EnemyBrainSystem`:** chạy sau `PatrolSystem`, gọi `Enemy.updateBehaviour(delta, world, player)` của từng quái. Hành
+**`EnemyHuntSystem`:** chạy sau `PatrolSystem`, gọi `Enemy.updateBehaviour(delta, world, player)` của từng quái. Hành
 vi nằm trong class quái (`com.hung.entity.enemy`); thứ tự các bước cố định ở `Enemy`:
 
 | Bước | Mặc định | Override |
@@ -229,7 +229,7 @@ vi nằm trong class quái (`com.hung.entity.enemy`); thứ tự các bước c�
 | Còn lại → `think()` | (trừu tượng) | `HunterEnemy`: săn (dưới đây) |
 
 `HunterEnemy.think()` ghi đè vận tốc tuần tra khi đang săn. Phần nhìn, nhớ, gọi bầy và nhảy nằm trong `HunterEnemy`; còn
-**đánh, áp sát hay đứng chờ** là quyết định của `HuntTactic` của con quái đó (`com.hung.ai.tactic`, xem dưới):
+**đánh, áp sát hay đứng chờ** là quyết định của `HuntTactic` của con quái đó (`com.hung.hunt.tactic`, xem dưới):
 - Phòng nhà (`Enemy.getHomeRoom()`, từ property `room` của quái trên map; thiếu hoặc sai id thì lấy room chứa điểm spawn): quái chỉ thấy
   player **trong phòng nhà**, chỉ gọi quái cùng phòng, không đuổi / lùi ra khỏi phòng (bị đẩy văng ra thì vẫn đi vào lại được), tuần tra
   sau khi nhảy cũng bị kẹp trong phòng. Player rời phòng thì quái quên ngay (kể cả khi bị bắn từ phòng khác). Map không có room: không giới hạn.
@@ -247,7 +247,7 @@ vi nằm trong class quái (`com.hung.entity.enemy`); thứ tự các bước c�
 - `afterThink()`: quái mặt đất đứng yên khi đòn đang chạy; `FlyingEnemy` lái độ cao: tuần tra cao
   `FlyingEnemy.CRUISE_HEIGHT` (40) trên sàn, săn ở trên đầu player 18 đơn vị, hạ xuống giữa thân player khi lao.
 
-**Tactic (`com.hung.ai.tactic`)** — Strategy: mỗi `HunterEnemy` giữ một `HuntTactic` riêng (tactic có trạng thái). Mỗi khung engaged và không
+**Tactic (`com.hung.hunt.tactic`)** — Strategy: mỗi `HunterEnemy` giữ một `HuntTactic` riêng (tactic có trạng thái). Mỗi khung engaged và không
 đang vung đòn, quái dựng `HuntContext` (dx, tầm đánh, khoảng dừng, trong tầm chưa, đánh được chưa, bước tới / lùi có an toàn không, delta) rồi
 gọi `tactic.decide(context, this)`; tactic ra lệnh qua `TacticActions` mà `HunterEnemy` cài: `face`, `strike` (yêu cầu đòn + hồi chiêu),
 `approach` (= `chase()` của lớp con), `retreat`, `hold`. Tactic không tự ghi vận tốc.

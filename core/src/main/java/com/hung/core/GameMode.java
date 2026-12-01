@@ -1,6 +1,6 @@
 package com.hung.core;
 
-import com.hung.ai.tactic.TacticPolicy;
+import com.hung.hunt.tactic.TacticPolicy;
 import com.hung.entity.enemy.EnemySkill;
 import com.hung.util.Constants;
 

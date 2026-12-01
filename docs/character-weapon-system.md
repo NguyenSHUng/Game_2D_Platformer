@@ -132,7 +132,7 @@ của vũ khí lên bàn tay, xoay quanh `pivot`, lật khi quay trái.
 
 **Quay trái:** khung thân vẽ với bề rộng âm (lật quanh điểm chân); `offsetX` đổi dấu; vũ khí vẽ với `scaleX = −1`
 và góc đổi dấu, nên vũ khí chếch lên khi quay phải vẫn chếch lên khi quay trái. Hướng lưu một chỗ:
-`TransformComponent.isFacingRight` (do `InputSystem` / AI đặt).
+`TransformComponent.isFacingRight` (do `InputSystem` / hành vi quái đặt).
 
 **Thứ tự vẽ một nhân vật:** thân → vũ khí (chỉ khi có anchor) → dải bàn tay trước (nếu animation có `handSheet`), để
 ngón tay khép lên tay cầm. Toàn bộ nằm giữa các layer tile `props` và `decor_front`.

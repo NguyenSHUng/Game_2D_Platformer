@@ -7,7 +7,7 @@ import com.hung.world.Room;
 import com.hung.world.World;
 
 /**
- * Base class of every enemy. {@link #updateBehaviour} is a template method that EnemyBrainSystem
+ * Base class of every enemy. {@link #updateBehaviour} is a template method that EnemyHuntSystem
  * calls once per frame; subclasses fill in the steps (what to think while alive, what to do
  * while hurt or dead). Patrolling itself stays in PatrolSystem; a subclass overrides it while hunting.
  */
